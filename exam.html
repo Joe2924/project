@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🔥 امتحان حساب مثلثات شامل 🔥</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.18/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.13.18/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.13.18/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f0f4f8; color: #1f2937; }
+        .exam-container { max-width: 900px; margin: 40px auto; padding: 30px; background-color: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .question-card { background-color: #ffffff; padding: 20px; margin-bottom: 25px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .mcq-option { padding: 12px; border: 2px solid #d1d5db; border-radius: 8px; margin-top: 10px; cursor: pointer; transition: all 0.2s; background-color: #f9fafb; }
+        .mcq-option:hover { background-color: #e5e7eb; border-color: #93c5fd; }
+        .mcq-option.correct { background-color: #d1fae5; border-color: #10b981; font-weight: bold; }
+        .mcq-option.incorrect { background-color: #fee2e2; border-color: #ef4444; font-weight: bold; }
+        .results { padding: 20px; border-radius: 10px; text-align: center; font-size: 1.5rem; font-weight: bold; margin-top: 30px; }
+        .check-btn { background-color: #f97316; color: white; padding: 12px 25px; border-radius: 10px; font-weight: bold; transition: background-color 0.3s; }
+        .check-btn:hover { background-color: #ea580c; }
+    </style>
+</head>
+<body>
+
+    <div class="exam-container">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-black text-red-600 mb-2">🔥 امتحان حساب مثلثات شامل 🔥</h1>
+            <p class="text-xl text-gray-600">اختبر معلوماتك في منهج حساب المثلثات بالكامل</p>
+        </header>
+
+        <div id="exam-questions">
+            </div>
+
+        <div class="text-center mt-8">
+            <button onclick="submitExam()" id="submit-btn" class="check-btn text-2xl">
+                ✔ إرسال الإجابات والتحقق من النتيجة
+            </button>
+        </div>
+
+        <div id="results-display" class="results hidden">
+            </div>
+    </div>
+
+    <script>
+        // مصفوفة الأسئلة للامتحان الشامل
+        const fullExamQuestions = [
+            // السؤال 1: القياسات
+            { q:'القياس الدائري للزاوية التي قياسها $210^{\\circ}$ هو:', opts:['$\\frac{7\\pi}{6}$','$\\frac{5\\pi}{6}$','$\\frac{4\\pi}{3}$','$\\frac{3\\pi}{2}$'], a:0 },
+            // السؤال 2: الزوايا المتكافئة
+            { q:'الزاوية التي قياسها $-400^{\\circ}$ تكافئ في الوضع القياسي زاوية قياسها:', opts:['$40^{\\circ}$','$320^{\\circ}$','$10^{\\circ}$','$-40^{\\circ}$'], a:1 },
+            // السؤال 3: الدوال المثلثية (دائرة الوحدة)
+            { q:'إذا كان ضلع الانتهاء لزاوية يمر بالنقطة $(-\\frac{1}{2}, \\frac{\\sqrt{3}}{2})$، فما قيمة $\\tan\\theta$؟', opts:['$-\\sqrt{3}$','$\\sqrt{3}$','$-\\frac{1}{\\sqrt{3}}$','$-2$'], a:0 },
+            // السؤال 4: قاعدة الإشارات (CAST)
+            { q:'في أي ربع تكون $\\tan\\theta$ سالبة و $\\cos\\theta$ موجبة؟', opts:['الأول','الثاني','الثالث','الرابع'], a:3 },
+            // السؤال 5: الزوايا المنتسبة (180/360)
+            { q:'تبسيط $\\cos(360^{\\circ} - \\theta)$ هو:', opts:['$\\cos\\theta$','$-\\cos\\theta$','$\\sin\\theta$','$-\\sin\\theta$'], a:0 },
+            // السؤال 6: الزوايا المنتسبة (90/270)
+            { q:'تبسيط $\\sin(270^{\\circ} + \\theta)$ هو:', opts:['$\\sin\\theta$','$-\\sin\\theta$','$\\cos\\theta$','$-\\cos\\theta$'], a:3 },
+            // السؤال 7: السعة
+            { q:'ما هي سعة الدالة $y = -7 \\sin(\\frac{1}{2}\\theta)$؟', opts:['7','$-7$','$\\frac{1}{2}$','$-14$'], a:0 },
+            // السؤال 8: الدورة
+            { q:'ما هي دورة الدالة $y = \\tan(3\\theta)$ بالراديان؟', opts:['$\\pi$','$2\\pi$','$\\frac{\\pi}{3}$','$\\frac{\\pi}{6}$'], a:2 },
+            // السؤال 9: حل المعادلات (زاوية حادة)
+            { q:'إذا كانت $\\tan\\theta = \\sqrt{3}$، فما هي الزاوية الحادة $\\theta$؟', opts:['$30^{\\circ}$','$45^{\\circ}$','$60^{\\circ}$','$90^{\\circ}$'], a:2 },
+            // السؤال 10: حل المعادلات (الأرباع)
+            { q:'أوجد $\\theta$ حيث $\\cos\\theta = -\\frac{1}{2}$ و $\\theta \\in [0^{\\circ}, 360^{\\circ}]$:', opts:['$60^{\\circ}, 120^{\\circ}$','$120^{\\circ}, 240^{\\circ}$','$150^{\\circ}, 210^{\\circ}$','$135^{\\circ}, 225^{\\circ}$'], a:1 },
+        ];
+
+        let userAnswers = new Array(fullExamQuestions.length).fill(null);
+
+        // دالة لعرض جميع الأسئلة
+        function displayQuestions() {
+            const container = document.getElementById('exam-questions');
+            let html = '';
+            fullExamQuestions.forEach((qItem, index) => {
+                html += `<div class="question-card" data-question-index="${index}">
+                            <p class="font-bold mb-3 text-xl text-blue-800">${index + 1}. ${qItem.q}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">`;
+                qItem.opts.forEach((option, optIndex) => {
+                    html += `<div class="mcq-option" 
+                                onclick="selectOption(this, ${index}, ${optIndex})">
+                                ${String.fromCharCode(65 + optIndex)}. ${option}
+                            </div>`;
+                });
+                html += `</div></div>`;
+            });
+            container.innerHTML = html;
+            // إعادة عرض معادلات KaTeX بعد تحميل الأسئلة
+            renderMathInElement(container);
+        }
+
+        // دالة لاختيار الإجابة
+        function selectOption(selectedElement, qIndex, optIndex) {
+            userAnswers[qIndex] = optIndex;
+            const options = selectedElement.parentNode.children;
+            // إزالة التمييز من كل الخيارات أولاً
+            Array.from(options).forEach(opt => opt.style.backgroundColor = '#f9fafb');
+            // تمييز الخيار المحدد
+            selectedElement.style.backgroundColor = '#dbeafe'; // لون أزرق فاتح للاختيار
+        }
+
+        // دالة لتقديم الامتحان وعرض النتيجة
+        function submitExam() {
+            let correctCount = 0;
+            const questions = document.querySelectorAll('.question-card');
+
+            questions.forEach((qCard, index) => {
+                const questionData = fullExamQuestions[index];
+                const selectedAnswer = userAnswers[index];
+                const correctAnswer = questionData.a;
+                const options = qCard.querySelectorAll('.mcq-option');
+
+                // إظهار الإجابة الصحيحة وتمييز إجابة المستخدم
+                options.forEach((opt, optIndex) => {
+                    // إزالة أي تمييز سابق (مثل لون الاختيار)
+                    opt.style.backgroundColor = '';
+                    opt.classList.remove('correct', 'incorrect');
+                    
+                    // إيقاف النقر
+                    opt.onclick = null;
+
+                    if (optIndex === correctAnswer) {
+                        opt.classList.add('correct');
+                    } else if (optIndex === selectedAnswer) {
+                        opt.classList.add('incorrect');
+                    }
+                });
+
+                if (selectedAnswer === correctAnswer) {
+                    correctCount++;
+                }
+            });
+
+            const totalQuestions = fullExamQuestions.length;
+            const scorePercentage = (correctCount / totalQuestions) * 100;
+
+            const resultsDiv = document.getElementById('results-display');
+            resultsDiv.classList.remove('hidden');
+
+            let message = '';
+            if (scorePercentage === 100) {
+                message = `ممتاز يا يوسف! 🔥 النتيجة النهائية: ${correctCount}/${totalQuestions} (100%) - أنت جاهز للامتحان!`;
+                resultsDiv.style.backgroundColor = '#d1fae5';
+                resultsDiv.style.color = '#059669';
+            } else if (scorePercentage >= 70) {
+                message = `جيد جداً! ⭐ النتيجة النهائية: ${correctCount}/${totalQuestions} - تحتاج لبعض المراجعة.`;
+                resultsDiv.style.backgroundColor = '#fef3c7';
+                resultsDiv.style.color = '#d97706';
+            } else {
+                message = `تحتاج لمراجعة قوية 🧠 النتيجة النهائية: ${correctCount}/${totalQuestions} - ارجع لشروحات الدروس.`;
+                resultsDiv.style.backgroundColor = '#fee2e2';
+                resultsDiv.style.color = '#dc2626';
+            }
+
+            resultsDiv.innerHTML = message;
+            document.getElementById('submit-btn').classList.add('hidden'); // إخفاء زر الإرسال بعد الإرسال
+        }
+
+        // تشغيل عرض الأسئلة عند تحميل الصفحة
+        window.onload = displayQuestions;
+    </script>
+
+</body>
+</html>
